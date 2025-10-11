@@ -1,0 +1,13 @@
+# Enable Rewrite Engine
+RewriteEngine On
+
+# 1️⃣ Friendly course URLs like /courses/ABC
+RewriteRule ^courses/([^/]+)/?$ /courses/index.html?courseName=$1 [L,QSA]
+
+# 2️⃣ Dashboard clean URL
+RewriteRule ^dashboard/?$ /dashboard.html [L,QSA]
+
+# Optional: remove .html extension from any URL
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME}\.html -f
+RewriteRule ^(.+)$ $1.html [L]
