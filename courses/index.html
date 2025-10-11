@@ -1,477 +1,618 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Course Viewer</title>
-  <style>
-    /* === Base === */
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      display: flex;
-      height: 100vh;
-      background: #f7f9fb;
-      overflow: hidden;
-    }
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <meta name="description" content="" />
+    <meta name="keywords" content="" />
 
-    /* === Sidebar === */
-    .sidebar {
-      width: 280px;
-      background: #1f2937; /* dark gray-blue */
-      color: white;
-      overflow-y: auto;
-      box-shadow: 2px 0 5px rgba(0,0,0,0.1);
-    }
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link href="https://fonts.gstatic.com" rel="preconnect" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&family=Raleway:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Ubuntu:ital,wght@0,300;0,400;0,500;0,700;1,300;1,400;1,500;1,700&display=swap"
+      rel="stylesheet"
+    />
 
-    .sidebar-header {
-      padding: 20px;
-      border-bottom: 1px solid #374151;
-      background: #111827;
-    }
+    <!-- Vendor CSS Files -->
+    <link
+      href="../assets/vendor/bootstrap/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="../assets/vendor/bootstrap-icons/bootstrap-icons.css"
+      rel="stylesheet"
+    />
+    <link href="../assets/vendor/aos/aos.css" rel="stylesheet" />
+    <link
+      href="../assets/vendor/swiper/swiper-bundle.min.css"
+      rel="stylesheet"
+    />
 
-    .sidebar-header h2 {
-      font-size: 18px;
-      font-weight: 600;
-      margin-bottom: 10px;
-    }
+    <!-- Main CSS File -->
+    <link href="../assets/css/main.css" rel="stylesheet" />
+    <style>
+      /* === Base === */
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: #f7f9fb;
+      }
 
-    .progress-container {
-      margin-top: 10px;
-    }
+      /* === Sidebar === */
+      .sidebar {
+        background: #1f2937; /* dark gray-blue */
+        color: white;
+        overflow-y: auto;
+        box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
+      }
 
-    .progress-bar {
-      width: 100%;
-      height: 8px;
-      background: #374151;
-      border-radius: 4px;
-      overflow: hidden;
-    }
+      .sidebar-header {
+        padding: 20px;
+        border-bottom: 1px solid #374151;
+        background: #111827;
+      }
 
-    .progress-fill {
-      height: 100%;
-      background: linear-gradient(90deg, #3b82f6, #22c55e);
-      width: 0%;
-      transition: width 0.3s ease;
-    }
+      .sidebar-header h2 {
+        font-size: 18px;
+        font-weight: 600;
+        margin-bottom: 10px;
+      }
 
-    .progress-text {
-      font-size: 12px;
-      color: #9ca3af;
-      margin-top: 5px;
-    }
+      .progress-container {
+        margin-top: 10px;
+      }
 
-    .topic-list {
-      list-style: none;
-    }
+      .progress-bar {
+        height: 8px;
+        background: #374151;
+        border-radius: 4px;
+        overflow: hidden;
+      }
 
-    .topic-item {
-      padding: 14px 20px;
-      cursor: pointer;
-      border-bottom: 1px solid #374151;
-      transition: background 0.2s;
-      font-size: 14px;
-    }
+      .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #3b82f6, #22c55e);
+        width: 0%;
+        transition: width 0.3s ease;
+      }
 
-    .topic-item:hover {
-      background: #2d3748;
-    }
+      .progress-text {
+        font-size: 12px;
+        color: #9ca3af;
+        margin-top: 5px;
+      }
 
-    .topic-item.active {
-      background: #3b82f6;
-    }
+      .topic-list {
+        list-style: none;
+      }
 
-    .topic-item.completed::after {
-      content: "✓";
-      float: right;
-      color: #22c55e;
-      font-weight: bold;
-    }
+      .topic-item {
+        padding: 14px 20px;
+        cursor: pointer;
+        border-bottom: 1px solid #374151;
+        transition: background 0.2s;
+        font-size: 14px;
+      }
 
-    /* === Content Area === */
-    .content-area {
-      flex: 1;
-      overflow-y: auto;
-      background: #ffffff;
-      padding: 40px 50px;
-    }
+      .topic-item:hover {
+        background: #2d3748;
+      }
 
-    .topic-content {
-      max-width: 900px;
-      margin: 0 auto;
-      line-height: 1.7;
-      color: #1f2937;
-    }
+      .topic-item.active {
+        background: #3b82f6;
+      }
 
-    .topic-content h1 {
-      font-size: 28px;
-      color: #111827;
-      border-bottom: 3px solid #3b82f6;
-      padding-bottom: 12px;
-      margin-bottom: 25px;
-    }
+      .topic-item.completed::after {
+        content: "✓";
+        float: right;
+        color: #22c55e;
+        font-weight: bold;
+      }
 
-    /* === Video Section === */
-    .video-container {
-      background: #f9fafb;
-      border: 1px solid #e5e7eb;
-      padding: 25px;
-      border-radius: 12px;
-      margin-bottom: 35px;
-    }
+      /* === Content Area === */
+      .content-area {
+        flex: 1;
+        overflow-y: auto;
+        background: #ffffff;
+        padding: 40px 50px;
+      }
 
-    .video-container h2 {
-      font-size: 20px;
-      margin-bottom: 15px;
-      color: #111827;
-    }
+      .topic-content {
+        max-width: 900px;
+        margin: 0 auto;
+        line-height: 1.7;
+        color: #1f2937;
+      }
 
-    .video-wrapper {
-      position: relative;
-      padding-bottom: 56.25%;
-      height: 0;
-      overflow: hidden;
-      border-radius: 10px;
-      background: #000;
-    }
+      .topic-content h1 {
+        font-size: 28px;
+        color: #111827;
+        border-bottom: 3px solid #3b82f6;
+        padding-bottom: 12px;
+        margin-bottom: 25px;
+      }
 
-    .video-wrapper iframe {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      border: none;
-    }
+      /* === Video Section === */
+      .video-container {
+        background: #f9fafb;
+        border: 1px solid #e5e7eb;
+        padding: 25px;
+        border-radius: 12px;
+        margin-bottom: 35px;
+      }
 
-    /* === Notes & Assignment === */
-    .notes-section, .assignment-section {
-      background: #f9fafb;
-      border: 1px solid #e5e7eb;
-      padding: 25px 30px;
-      border-radius: 12px;
-      margin-bottom: 35px;
-    }
+      .video-container h2 {
+        font-size: 20px;
+        margin-bottom: 15px;
+        color: #111827;
+      }
 
-    .notes-section h2, .assignment-section h2 {
-      font-size: 20px;
-      color: #111827;
-      margin-bottom: 15px;
-      border-left: 4px solid #3b82f6;
-      padding-left: 10px;
-    }
+      .video-wrapper {
+        position: relative;
+        padding-bottom: 56.25%;
+        height: 0;
+        overflow: hidden;
+        border-radius: 10px;
+        background: #000;
+      }
 
-    .formatted-content p {
-      margin-bottom: 10px;
-    }
+      .video-wrapper iframe {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        border: none;
+      }
 
-    .formatted-content ul, .formatted-content ol {
-      margin: 10px 0 10px 25px;
-    }
+      /* === Notes & Assignment === */
+      .notes-section,
+      .assignment-section {
+        background: #f9fafb;
+        border: 1px solid #e5e7eb;
+        padding: 25px 30px;
+        border-radius: 12px;
+        margin-bottom: 35px;
+      }
 
-    /* === Table Styling === */
-    .formatted-content table {
-      width: 100%;
-      border-collapse: collapse;
-      margin: 20px 0;
-    }
+      .notes-section h2,
+      .assignment-section h2 {
+        font-size: 20px;
+        color: #111827;
+        margin-bottom: 15px;
+        border-left: 4px solid #3b82f6;
+        padding-left: 10px;
+      }
 
-    .formatted-content th, .formatted-content td {
-      border: 1px solid #d1d5db;
-      padding: 10px;
-      text-align: left;
-      vertical-align: top;
-    }
+      .formatted-content p {
+        margin-bottom: 10px;
+      }
 
-    .formatted-content th {
-      background: #f3f4f6;
-      color: #111827;
-      font-weight: 600;
-    }
+      .formatted-content ul,
+      .formatted-content ol {
+        margin: 10px 0 10px 25px;
+      }
 
-    /* === Navigation Buttons === */
-    .topic-navigation {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-top: 2px solid #e5e7eb;
-      padding-top: 20px;
-      margin-top: 40px;
-    }
+      /* === Table Styling === */
+      .formatted-content table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 20px 0;
+      }
 
-    .nav-button, .complete-button {
-      background: #3b82f6;
-      color: white;
-      border: none;
-      border-radius: 6px;
-      padding: 10px 18px;
-      cursor: pointer;
-      font-size: 14px;
-      transition: background 0.2s;
-    }
+      .formatted-content th,
+      .formatted-content td {
+        border: 1px solid #d1d5db;
+        padding: 10px;
+        text-align: left;
+        vertical-align: top;
+      }
 
-    .nav-button[disabled] {
-      background: #9ca3af;
-      cursor: not-allowed;
-    }
+      .formatted-content th {
+        background: #f3f4f6;
+        color: #111827;
+        font-weight: 600;
+      }
 
-    .complete-button.completed {
-      background: #22c55e;
-    }
+      /* === Navigation Buttons === */
+      .topic-navigation {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-top: 2px solid #e5e7eb;
+        padding-top: 20px;
+        margin-top: 40px;
+      }
 
-    .nav-button:hover:not([disabled]), .complete-button:hover {
-      background: #2563eb;
-    }
+      .nav-button,
+      .complete-button {
+        background: #3b82f6;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        padding: 10px 18px;
+        cursor: pointer;
+        font-size: 14px;
+        transition: background 0.2s;
+      }
 
-    /* === Empty State === */
-    .empty-state {
-      text-align: center;
-      color: #6b7280;
-      margin-top: 100px;
-    }
-    /* --- Heading styles inside notes/assignment --- */
-    .formatted-content h2 {
-      font-size: 22px;
-      color: #1e3a8a; /* deep blue */
-      margin: 20px 0 10px;
-      font-weight: 600;
-    }
-    
-    .formatted-content h3 {
-      font-size: 18px;
-      color: #1f2937;
-      margin: 16px 0 8px;
-      font-weight: 600;
-    }
-    
-    .formatted-content h4 {
-      font-size: 16px;
-      color: #374151;
-      margin: 12px 0 6px;
-      font-weight: 600;
-    }
-    
-    .formatted-content h5 {
-      font-size: 15px;
-      color: #4b5563;
-      margin: 10px 0 4px;
-      font-weight: 500;
-    }
+      .nav-button[disabled] {
+        background: #9ca3af;
+        cursor: not-allowed;
+      }
 
+      .complete-button.completed {
+        background: #22c55e;
+      }
 
-    /* === Responsive === */
-    @media (max-width: 768px) {
-      body { flex-direction: column; }
-      .sidebar { width: 100%; max-height: 220px; }
-      .content-area { padding: 25px; }
-    }
-  </style>
-</head>
-<body>
+      .nav-button:hover:not([disabled]),
+      .complete-button:hover {
+        background: #2563eb;
+      }
 
-  <div class="sidebar">
-    <div class="sidebar-header">
-      <h2>Course Topics</h2>
-      <div class="progress-container">
-        <div class="progress-bar"><div id="progressFill" class="progress-fill"></div></div>
-        <div id="progressText" class="progress-text">0 of 0 topics completed (0%)</div>
+      /* === Empty State === */
+      .empty-state {
+        text-align: center;
+        color: #6b7280;
+        margin-top: 100px;
+      }
+      /* --- Heading styles inside notes/assignment --- */
+      .formatted-content h2 {
+        font-size: 22px;
+        color: #1e3a8a; /* deep blue */
+        margin: 20px 0 10px;
+        font-weight: 600;
+      }
+
+      .formatted-content h3 {
+        font-size: 18px;
+        color: #1f2937;
+        margin: 16px 0 8px;
+        font-weight: 600;
+      }
+
+      .formatted-content h4 {
+        font-size: 16px;
+        color: #374151;
+        margin: 12px 0 6px;
+        font-weight: 600;
+      }
+
+      .formatted-content h5 {
+        font-size: 15px;
+        color: #4b5563;
+        margin: 10px 0 4px;
+        font-weight: 500;
+      }
+      ol, ul {
+          padding-left: 0rem;
+      }
+
+      /* === Responsive === */
+      @media (max-width: 768px) {
+        body {
+          flex-direction: column;
+        }
+        .sidebar {
+          width: 100%;
+          max-height: 220px;
+        }
+        .content-area {
+          padding: 25px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header-component></header-component>
+    <div class=""><!-- container-fluid -->
+      <div class="row">
+        <div class="sidebar col-lg-3 col-md-4 col-sm-12">
+          <div class="sidebar-header">
+            <h2>Course Topics</h2>
+            <div class="progress-container">
+              <div class="progress-bar">
+                <div id="progressFill" class="progress-fill"></div>
+              </div>
+              <div id="progressText" class="progress-text">
+                0 of 0 topics completed (0%)
+              </div>
+            </div>
+          </div>
+          <ul id="topicList" class="topic-list">
+            <li class="loading">Loading topics...</li>
+          </ul>
+        </div>
+
+        <div id="contentArea" class="content-area col-lg-9 col-md-8 col-sm-12">
+          <div class="empty-state">
+            <h2>Welcome to the Course</h2>
+            <p>Select a topic from the sidebar to get started</p>
+          </div>
+        </div>
       </div>
     </div>
-    <ul id="topicList" class="topic-list"><li class="loading">Loading topics...</li></ul>
-  </div>
+    <footer-component></footer-component>
 
-  <div id="contentArea" class="content-area">
-    <div class="empty-state">
-      <h2>Welcome to the Course</h2>
-      <p>Select a topic from the sidebar to get started</p>
-    </div>
-  </div>
+    <script>
+      /* === Configuration === */
+      const urlParams = new URLSearchParams(window.location.search);
+      console.log("urlParams", urlParams);
+      const courseName = urlParams.get("course");
+      console.log("courseName", courseName);
+      let DOC_ID = "1TuXbNMQ7_A0qHj-S3N17y2Izypqdl7FwuMmQoOqHogY";
+      const courses = {
+        OmniStudio: {
+          docId: "1TuXbNMQ7_A0qHj-S3N17y2Izypqdl7FwuMmQoOqHogY",
+          title: "OmniStudio",
+        },
+        HTML: {
+          docId: "1HHl1ztReyrQpa6AOE_zzg1FrSSFgsgV7lQ_pzN4hExw",
+          title: "Html",
+        },
+        CSS: {
+          docId: "1IaBGsOHbYUkcbHaiMdfMgHgierd1ndnew9073QnR35c",
+          title: "Css",
+        },
+        JavaScript: {
+          docId: "1fZKjdmXZfvPmk2EYfPm_HQEXyjkyH0FJ27HgP3Gwhxc",
+          title: "JavaScript",
+        },
+        Bootstrap: {
+          docId: "1LjnNciudwKB4V2-MlHMPE3Q9svuiMRssjXL6WCCkGIM",
+          title: "Bootstrap",
+        },
+        Java: {
+          docId: "1T5CBsPmSuDUBFytG7rLWGKsc18XDEx5T0AUsdrnAw48",
+          title: "Java",
+        },
+        SQL: {
+          docId: "1Jc-lMeNuHHTy-dNoAteOUUC-cfRsDfSulc677ZY1Eb4",
+          title: "SQL",
+        },
+        SF_Admin: {
+          docId: "1Z3keHyHvxvc-jreNQ7wVRKoj_ymzWxAkdLr0zKjODY4",
+          title: "Salesforce Admin",
+        },
+        SF_Flow: {
+          docId: "1n9sQkld0Lv9WPwUmM_plI0YT1EYoJ70HrqZYkHquOAM",
+          title: "Salesforce Flow",
+        },
+        SF_Apex: {
+          docId: "1JGgtudzAakE7_svujfQ0wa0v-buOHE2fGcML96uff8Q",
+          title: "Salesforce Apex",
+        },
+        SF_LWC: {
+          docId: "1tuv1tZLltBFtitQh8ERg9auN-jCB86WFFcYdcGJuiFI",
+          title: "Salesforce LWC",
+        },
+      };
+      console.log("courses", courses);
+      if (courseName && courses[courseName]) DOC_ID = courses[courseName].docId;
 
-  <script>
-  /* === Configuration === */
-  const urlParams = new URLSearchParams(window.location.search);
-  console.log('urlParams', urlParams);
-  const courseName = urlParams.get('course');
-  console.log('courseName', courseName);
-  let DOC_ID = '1TuXbNMQ7_A0qHj-S3N17y2Izypqdl7FwuMmQoOqHogY';
-  const courses = {
-    "OmniStudio": { docId: '1TuXbNMQ7_A0qHj-S3N17y2Izypqdl7FwuMmQoOqHogY', title: 'OmniStudio' },
-    "HTML": { docId: '1HHl1ztReyrQpa6AOE_zzg1FrSSFgsgV7lQ_pzN4hExw', title: 'Html' },
-    "CSS": { docId: '1IaBGsOHbYUkcbHaiMdfMgHgierd1ndnew9073QnR35c', title: 'Css' },
-    "JavaScript": { docId: '1fZKjdmXZfvPmk2EYfPm_HQEXyjkyH0FJ27HgP3Gwhxc', title: 'JavaScript' },
-    "Bootstrap": { docId: '1LjnNciudwKB4V2-MlHMPE3Q9svuiMRssjXL6WCCkGIM', title: 'Bootstrap' },
-    "Java": { docId: '1T5CBsPmSuDUBFytG7rLWGKsc18XDEx5T0AUsdrnAw48', title: 'Java' },
-    "SQL": { docId: '1Jc-lMeNuHHTy-dNoAteOUUC-cfRsDfSulc677ZY1Eb4', title: 'SQL' },
-    "SF_Admin": { docId: '1Z3keHyHvxvc-jreNQ7wVRKoj_ymzWxAkdLr0zKjODY4', title: 'Salesforce Admin' },
-    "SF_Flow": { docId: '1n9sQkld0Lv9WPwUmM_plI0YT1EYoJ70HrqZYkHquOAM', title: 'Salesforce Flow' },
-    "SF_Apex": { docId: '1JGgtudzAakE7_svujfQ0wa0v-buOHE2fGcML96uff8Q', title: 'Salesforce Apex' },
-    "SF_LWC": { docId: '1tuv1tZLltBFtitQh8ERg9auN-jCB86WFFcYdcGJuiFI', title: 'Salesforce LWC' }
-  };
-  console.log('courses', courses);
-  if (courseName && courses[courseName]) DOC_ID = courses[courseName].docId;
+      let courseData = [];
+      const completedTopics = new Set();
 
-  let courseData = [];
-  const completedTopics = new Set();
-
-  /* === Utility: Convert YouTube URL to Embed === */
-  function getYouTubeEmbedUrl(url) {
-    if (!url) return null;
-    try {
-      if (url.includes('google.com/url?q=')) {
-        const u = new URL(url);
-        const actual = u.searchParams.get('q');
-        if (actual) url = decodeURIComponent(actual);
+      /* === Utility: Convert YouTube URL to Embed === */
+      function getYouTubeEmbedUrl(url) {
+        if (!url) return null;
+        try {
+          if (url.includes("google.com/url?q=")) {
+            const u = new URL(url);
+            const actual = u.searchParams.get("q");
+            if (actual) url = decodeURIComponent(actual);
+          }
+        } catch {}
+        const m = url.match(
+          /(?:youtube\.com\/watch\?v=|youtu\.be\/)([^&\s]+)/i
+        );
+        return m ? `https://www.youtube.com/embed/${m[1]}` : url;
       }
-    } catch {}
-    const m = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([^&\s]+)/i);
-    return m ? `https://www.youtube.com/embed/${m[1]}` : url;
-  }
 
-  /* === Load and Parse Google Doc === */
-  async function loadAndParseDoc() {
-    const exportUrl = `https://docs.google.com/document/d/${DOC_ID}/export?format=html`;
-    try {
-      const resp = await fetch(exportUrl);
-      const html = await resp.text();
-      courseData = parseGoogleDocContent(html);
-      renderTopicList();
-      if (courseData.length > 0) renderTopicContent(0);
-      updateProgressBar();
-    } catch (err) {
-      document.getElementById('contentArea').innerHTML = `<div class="error">Error loading: ${err.message}</div>`;
-    }
-  }
-
-  /* === Parsing Logic (No Duplicates, Clean Sections) === */
-  function parseGoogleDocContent(html) {
-    const parser = new DOMParser();
-    const doc = parser.parseFromString(html, 'text/html');
-    const body = doc.querySelector('body');
-    if (!body) return [];
-
-    // Include all headings for visibility
-    const elements = Array.from(body.children).filter(el =>
-      ['H1','H2','H3','H4','H5','P','UL','OL','TABLE','IMG','DIV'].includes(el.tagName)
-    );
-
-
-    const topics = [];
-    let currentTitle = null;
-    let currentNodes = [];
-
-    function removeDuplicateParagraphs(html) {
-      const parser = new DOMParser();
-      const doc = parser.parseFromString(`<div>${html}</div>`, 'text/html');
-      const div = doc.querySelector('div');
-      const seen = new Set();
-      const unique = [];
-      Array.from(div.children).forEach(child => {
-        const text = child.textContent.trim();
-        if (text && !seen.has(text)) {
-          seen.add(text);
-          unique.push(child.outerHTML);
+      /* === Load and Parse Google Doc === */
+      async function loadAndParseDoc() {
+        const exportUrl = `https://docs.google.com/document/d/${DOC_ID}/export?format=html`;
+        try {
+          const resp = await fetch(exportUrl);
+          const html = await resp.text();
+          courseData = parseGoogleDocContent(html);
+          renderTopicList();
+          if (courseData.length > 0) renderTopicContent(0);
+          updateProgressBar();
+        } catch (err) {
+          document.getElementById(
+            "contentArea"
+          ).innerHTML = `<div class="error">Error loading: ${err.message}</div>`;
         }
-      });
-      return unique.join('');
-    }
-
-    function flushTopic() {
-      if (!currentTitle) return;
-      const elems = currentNodes;
-      const findMarker = m => elems.findIndex(e => new RegExp(`^${m}\\s*:`, 'i').test((e.textContent||'').trim()));
-      const vidIdx = findMarker('Video');
-      const notesIdx = findMarker('Notes');
-      const assignIdx = findMarker('Assignment');
-
-      const slice = (start, end) => elems.slice(start, end).map(n => n.outerHTML).join('');
-
-      const videoNodes = (vidIdx !== -1) ? elems.slice(vidIdx, (notesIdx !== -1 ? notesIdx : elems.length)) : [];
-      const notesNodes = (notesIdx !== -1) ? elems.slice(notesIdx, (assignIdx !== -1 ? assignIdx : elems.length)) : [];
-      const assignNodes = (assignIdx !== -1) ? elems.slice(assignIdx) : [];
-
-      let videoUrl = '';
-      videoNodes.forEach(n => {
-        const a = n.querySelector?.('a[href]');
-        if (a && a.href && !videoUrl) videoUrl = a.href;
-      });
-
-      topics.push({
-        title: currentTitle,
-        video: videoUrl,
-        notesHTML: removeDuplicateParagraphs(notesNodes.map(n => n.outerHTML).join('')),
-        assignmentHTML: removeDuplicateParagraphs(assignNodes.map(n => n.outerHTML).join(''))
-      });
-    }
-
-    elements.forEach(el => {
-      if (el.tagName === 'H1') {
-        if (currentTitle) flushTopic();
-        currentTitle = el.textContent.trim();
-        currentNodes = [];
-      } else if (currentTitle) {
-        currentNodes.push(el);
       }
-    });
-    if (currentTitle) flushTopic();
 
-    return topics;
-  }
+      /* === Parsing Logic (No Duplicates, Clean Sections) === */
+      function parseGoogleDocContent(html) {
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(html, "text/html");
+        const body = doc.querySelector("body");
+        if (!body) return [];
 
-  /* === UI Rendering === */
-  function renderTopicList() {
-    const list = document.getElementById('topicList');
-    list.innerHTML = courseData.map((t,i)=>
-      `<li class="topic-item" data-index="${i}">${t.title}</li>`
-    ).join('');
-    document.querySelectorAll('.topic-item').forEach(item => {
-      item.addEventListener('click', () => {
-        document.querySelectorAll('.topic-item').forEach(x => x.classList.remove('active'));
-        item.classList.add('active');
-        renderTopicContent(parseInt(item.dataset.index));
-      });
-    });
-  }
+        // Include all headings for visibility
+        const elements = Array.from(body.children).filter((el) =>
+          [
+            "H1",
+            "H2",
+            "H3",
+            "H4",
+            "H5",
+            "P",
+            "UL",
+            "OL",
+            "TABLE",
+            "IMG",
+            "DIV",
+          ].includes(el.tagName)
+        );
 
-  function renderTopicContent(i) {
-    const topic = courseData[i];
-    const embed = getYouTubeEmbedUrl(topic.video);
-    const area = document.getElementById('contentArea');
-    area.innerHTML = `
+        const topics = [];
+        let currentTitle = null;
+        let currentNodes = [];
+
+        function removeDuplicateParagraphs(html) {
+          const parser = new DOMParser();
+          const doc = parser.parseFromString(`<div>${html}</div>`, "text/html");
+          const div = doc.querySelector("div");
+          const seen = new Set();
+          const unique = [];
+          Array.from(div.children).forEach((child) => {
+            const text = child.textContent.trim();
+            if (text && !seen.has(text)) {
+              seen.add(text);
+              unique.push(child.outerHTML);
+            }
+          });
+          return unique.join("");
+        }
+
+        function flushTopic() {
+          if (!currentTitle) return;
+          const elems = currentNodes;
+          const findMarker = (m) =>
+            elems.findIndex((e) =>
+              new RegExp(`^${m}\\s*:`, "i").test((e.textContent || "").trim())
+            );
+          const vidIdx = findMarker("Video");
+          const notesIdx = findMarker("Notes");
+          const assignIdx = findMarker("Assignment");
+
+          const slice = (start, end) =>
+            elems
+              .slice(start, end)
+              .map((n) => n.outerHTML)
+              .join("");
+
+          const videoNodes =
+            vidIdx !== -1
+              ? elems.slice(vidIdx, notesIdx !== -1 ? notesIdx : elems.length)
+              : [];
+          const notesNodes =
+            notesIdx !== -1
+              ? elems.slice(
+                  notesIdx,
+                  assignIdx !== -1 ? assignIdx : elems.length
+                )
+              : [];
+          const assignNodes = assignIdx !== -1 ? elems.slice(assignIdx) : [];
+
+          let videoUrl = "";
+          videoNodes.forEach((n) => {
+            const a = n.querySelector?.("a[href]");
+            if (a && a.href && !videoUrl) videoUrl = a.href;
+          });
+
+          topics.push({
+            title: currentTitle,
+            video: videoUrl,
+            notesHTML: removeDuplicateParagraphs(
+              notesNodes.map((n) => n.outerHTML).join("")
+            ),
+            assignmentHTML: removeDuplicateParagraphs(
+              assignNodes.map((n) => n.outerHTML).join("")
+            ),
+          });
+        }
+
+        elements.forEach((el) => {
+          if (el.tagName === "H1") {
+            if (currentTitle) flushTopic();
+            currentTitle = el.textContent.trim();
+            currentNodes = [];
+          } else if (currentTitle) {
+            currentNodes.push(el);
+          }
+        });
+        if (currentTitle) flushTopic();
+
+        return topics;
+      }
+
+      /* === UI Rendering === */
+      function renderTopicList() {
+        const list = document.getElementById("topicList");
+        list.innerHTML = courseData
+          .map(
+            (t, i) => `<li class="topic-item" data-index="${i}">${t.title}</li>`
+          )
+          .join("");
+        document.querySelectorAll(".topic-item").forEach((item) => {
+          item.addEventListener("click", () => {
+            document
+              .querySelectorAll(".topic-item")
+              .forEach((x) => x.classList.remove("active"));
+            item.classList.add("active");
+            renderTopicContent(parseInt(item.dataset.index));
+          });
+        });
+      }
+
+      function renderTopicContent(i) {
+        const topic = courseData[i];
+        const embed = getYouTubeEmbedUrl(topic.video);
+        const area = document.getElementById("contentArea");
+        area.innerHTML = `
       <div class="topic-content">
         <h1>${topic.title}</h1>
 
-        ${topic.video ? `
+        ${
+          topic.video
+            ? `
           <div class="video-container">
             <h2>Video</h2>
             <div class="video-wrapper">
               <iframe src="${embed}" allowfullscreen></iframe>
             </div>
-          </div>` : ''}
+          </div>`
+            : ""
+        }
 
-        ${topic.notesHTML ? `
+        ${
+          topic.notesHTML
+            ? `
           <div class="notes-section">
             <h2>Notes</h2>
             <div class="formatted-content">${topic.notesHTML}</div>
-          </div>` : ''}
+          </div>`
+            : ""
+        }
 
-        ${topic.assignmentHTML ? `
+        ${
+          topic.assignmentHTML
+            ? `
           <div class="assignment-section">
             <h2>Assignment</h2>
             <div class="formatted-content">${topic.assignmentHTML}</div>
-          </div>` : ''}
+          </div>`
+            : ""
+        }
       </div>
     `;
-  }
+      }
 
-  function updateProgressBar() {
-    const fill = document.getElementById('progressFill');
-    const text = document.getElementById('progressText');
-    const pct = Math.round((completedTopics.size / (courseData.length || 1)) * 100);
-    fill.style.width = pct + '%';
-    text.textContent = `${completedTopics.size} of ${courseData.length} topics completed (${pct}%)`;
-  }
+      function updateProgressBar() {
+        const fill = document.getElementById("progressFill");
+        const text = document.getElementById("progressText");
+        const pct = Math.round(
+          (completedTopics.size / (courseData.length || 1)) * 100
+        );
+        fill.style.width = pct + "%";
+        text.textContent = `${completedTopics.size} of ${courseData.length} topics completed (${pct}%)`;
+      }
 
-  loadAndParseDoc();
-  </script>
-</body>
+      loadAndParseDoc();
+    </script>
+
+    <script src="../components/header.js"></script>
+    <script src="../components/footer.js"></script>
+  </body>
 </html>
