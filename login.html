@@ -62,7 +62,7 @@
       }
 
       .login-page .visual {
-        background: linear-gradient(130deg, #e53935, #ff6b6b);
+        background: linear-gradient(130deg, #ff5758, #ff5758);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -383,8 +383,12 @@
                 <div class="panel">
                   <h2>Create Account</h2>
                   <div class="field">
-                    <input type="text" id="regName" placeholder="Full Name" />
-                    <span class="error-msg" id="errRegName"></span>
+                    <input type="text" id="regFirstName" placeholder="First Name" />
+                    <span class="error-msg" id="errregFirstName"></span>
+                  </div>
+                   <div class="field">
+                    <input type="text" id="regLastName" placeholder="Last Name" />
+                    <span class="error-msg" id="errRegLastName"></span>
                   </div>
                   <div class="field">
                     <input type="email" id="regEmail" placeholder="Email" />
@@ -454,131 +458,188 @@
     <script src="assets/vendor/swiper/swiper-bundle.min.js"></script>
     <script src="assets/js/main.js"></script>
 
-    <script>
-      const forms = document.getElementById("forms");
-      const tabLogin = document.getElementById("tabLogin"),
-        tabRegister = document.getElementById("tabRegister"),
-        tabForgot = document.getElementById("tabForgot");
-      const toRegister = document.getElementById("toRegister"),
-        toLoginFromReg = document.getElementById("toLoginFromReg"),
-        backToLoginFromForgot = document.getElementById(
-          "backToLoginFromForgot"
-        );
-      const toast = document.getElementById("toast");
+  <script>
+const forms = document.getElementById("forms");
+const tabLogin = document.getElementById("tabLogin"),
+  tabRegister = document.getElementById("tabRegister"),
+  tabForgot = document.getElementById("tabForgot");
+const toRegister = document.getElementById("toRegister"),
+  toLoginFromReg = document.getElementById("toLoginFromReg"),
+  backToLoginFromForgot = document.getElementById("backToLoginFromForgot");
+const toast = document.getElementById("toast");
 
-      function setTab(tab) {
-        tabLogin.classList.remove("active");
-        tabRegister.classList.remove("active");
-        tabForgot.classList.remove("active");
-        tab.classList.add("active");
-        forms.classList.remove("show-register", "show-forgot");
-        if (tab === tabRegister) forms.classList.add("show-register");
-        if (tab === tabForgot) forms.classList.add("show-forgot");
-      }
+function setTab(tab) {
+  tabLogin.classList.remove("active");
+  tabRegister.classList.remove("active");
+  tabForgot.classList.remove("active");
+  tab.classList.add("active");
+  forms.classList.remove("show-register", "show-forgot");
+  if (tab === tabRegister) forms.classList.add("show-register");
+  if (tab === tabForgot) forms.classList.add("show-forgot");
+}
 
-      tabLogin.onclick = () => setTab(tabLogin);
-      tabRegister.onclick = () => setTab(tabRegister);
-      tabForgot.onclick = () => setTab(tabForgot);
-      toRegister.onclick = () => setTab(tabRegister);
-      toLoginFromReg.onclick = () => setTab(tabLogin);
-      backToLoginFromForgot.onclick = () => setTab(tabLogin);
+tabLogin.onclick = () => setTab(tabLogin);
+tabRegister.onclick = () => setTab(tabRegister);
+tabForgot.onclick = () => setTab(tabForgot);
+toRegister.onclick = () => setTab(tabRegister);
+toLoginFromReg.onclick = () => setTab(tabLogin);
+backToLoginFromForgot.onclick = () => setTab(tabLogin);
 
-      function showToast(msg) {
-        toast.textContent = msg;
-        toast.style.display = "block";
-        toast.style.opacity = 1;
-        setTimeout(() => (toast.style.opacity = 0), 2000);
-        setTimeout(() => (toast.style.display = "none"), 2500);
-      }
-      function validateEmail(email) {
-        const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        return re.test(email);
-      }
+function showToast(msg) {
+  toast.textContent = msg;
+  toast.style.display = "block";
+  toast.style.opacity = 1;
+  setTimeout(() => (toast.style.opacity = 0), 2000);
+  setTimeout(() => (toast.style.display = "none"), 2500);
+}
 
-      // REGISTER VALIDATION
-      function register() {
-        const name = document.getElementById("regName").value.trim();
-        const email = document.getElementById("regEmail").value.trim();
-        const password = document.getElementById("regPassword").value.trim();
+function validateEmail(email) {
+  const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  return re.test(email);
+}
 
-        let valid = true;
+// REGISTER
+async function register() {
+  const firstName = document.getElementById("regFirstName").value.trim();
+  const regLastName = document.getElementById("regLastName").value.trim();
+  const email = document.getElementById("regEmail").value.trim();
+  const password = document.getElementById("regPassword").value.trim();
 
-        document.getElementById("errRegName").textContent = "";
-        document.getElementById("errRegEmail").textContent = "";
-        document.getElementById("errRegPassword").textContent = "";
+  let valid = true;
+  document.getElementById("errregFirstName").textContent = "";
+  document.getElementById("regLastName").textContent = "";
+  document.getElementById("errRegEmail").textContent = "";
+  document.getElementById("errRegPassword").textContent = "";
 
-        if (name === "") {
-          document.getElementById("errRegName").textContent =
-            "Full Name is required";
-          valid = false;
-        }
-        if (!validateEmail(email)) {
-          document.getElementById("errRegEmail").textContent =
-            "Valid email is required";
-          valid = false;
-        }
-        if (password.length < 6) {
-          document.getElementById("errRegPassword").textContent =
-            "Password must be at least 6 characters";
-          valid = false;
-        }
+  if (firstName === "") {
+    document.getElementById("errRegName").textContent = "Full Name is required";
+    valid = false;
+  }
+  if (regLastName === "") {
+    document.getElementById("errRegName").textContent = "Full Name is required";
+    valid = false;
+  }
+  if (!validateEmail(email)) {
+    document.getElementById("errRegEmail").textContent = "Valid email is required";
+    valid = false;
+  }
+  if (password.length < 6) {
+    document.getElementById("errRegPassword").textContent = "Password must be at least 6 characters";
+    valid = false;
+  }
 
-        if (valid) {
-          showToast("Registered successfully! (demo)");
-        }
-      }
+  if (!valid) return;
 
-      // LOGIN VALIDATION
-      document.getElementById("loginBtn").onclick = () => {
-        const email = document.getElementById("loginEmail").value.trim();
-        const password = document.getElementById("loginPassword").value.trim();
+  try {
+    const response = await fetch("https://jagrutigurukul.org/GurudevAPIs/student_api.php", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        action: "register",
+        Firstname: firstName,
+        Lastname: regLastName,
+        Email: email,
+        password: password
+      })
+    });
+    const result = await response.json();
+    console.log('result ',result);
+    if (result.status === "success") {
+      showToast("Registered successfully!");
+      setTab(tabLogin);
+    } else {
+      showToast(result.message || "Registration failed!");
+    }
+  } catch (err) {
+    showToast("API error! Try again.");
+    console.error(err);
+  }
+}
 
-        let valid = true;
+// LOGIN
+async function login() {
+  const email = document.getElementById("loginEmail").value.trim();
+  const password = document.getElementById("loginPassword").value.trim();
 
-        document.getElementById("errLoginEmail").textContent = "";
-        document.getElementById("errLoginPassword").textContent = "";
+  let valid = true;
+  document.getElementById("errLoginEmail").textContent = "";
+  document.getElementById("errLoginPassword").textContent = "";
 
-        if (!validateEmail(email)) {
-          document.getElementById("errLoginEmail").textContent =
-            "Valid email is required";
-          valid = false;
-        }
-        if (password === "") {
-          document.getElementById("errLoginPassword").textContent =
-            "Password is required";
-          valid = false;
-        }
+  if (!validateEmail(email)) {
+    document.getElementById("errLoginEmail").textContent = "Valid email is required";
+    valid = false;
+  }
+  if (password === "") {
+    document.getElementById("errLoginPassword").textContent = "Password is required";
+    valid = false;
+  }
+  if (!valid) return;
 
-        if (valid) {
-          showToast("Logged in successfully! (demo)");
-        }
-      };
+  try {
+    const response = await fetch("https://jagrutigurukul.org/GurudevAPIs/student_api.php", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        action: "login",
+        Email: email,
+        password: password
+      })
+    });
+    const result = await response.json();
+    console.log('result.data) ',result);
+    if (result.success) {
+         console.log('result.data) ',result);
+      showToast("Logged in successfully!");
+      console.log('result.data) ',result);
+       const sessionData = { session_id: result.session_id };
+    localStorage.setItem("studentSession", JSON.stringify(sessionData));
+      // Optionally redirect to dashboard
+      // window.location.href = "dashboard.html";
+    } else {
+      showToast(result.message || "Login failed!");
+    }
+  } catch (err) {
+    showToast("API error! Try again.");
+    console.error(err);
+  }
+}
 
-      // FORGOT PASSWORD VALIDATION
-      document.getElementById("forgotBtn").onclick = () => {
-        const email = document.getElementById("forgotEmail").value.trim();
-        document.getElementById("errForgotEmail").textContent = "";
+// FORGOT PASSWORD
+async function forgotPassword() {
+  const email = document.getElementById("forgotEmail").value.trim();
+  document.getElementById("errForgotEmail").textContent = "";
 
-        if (!validateEmail(email)) {
-          document.getElementById("errForgotEmail").textContent =
-            "Valid email is required";
-        } else {
-          showToast("Reset link sent! (demo)");
-        }
-      };
-      //document.getElementById("loginBtn").onclick = () => showToast("Logged in (demo)");
-      document.getElementById("registerBtn").onclick = () => register();
-      // document.getElementById("forgotBtn").onclick = () => showToast("Reset link sent");
+  if (!validateEmail(email)) {
+    document.getElementById("errForgotEmail").textContent = "Valid email is required";
+    return;
+  }
 
-      // Demo social buttons
-      document.getElementById("googleLogin").onclick = () =>
-        showToast("Google login (demo)");
-      document.getElementById("githubLogin").onclick = () =>
-        showToast("GitHub login (demo)");
-      document.getElementById("googleRegister").onclick = () =>
-        showToast("Google register (demo)");
-      document.getElementById("githubRegister").onclick = () =>
-        showToast("GitHub register (demo)");
-    </script>
+  try {
+    const response = await fetch("https://jagrutigurukul.org/GurudevAPIs/student_api.php", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        action: "forgot_password",
+        email: email
+      })
+    });
+    const result = await response.json();
+    if (result.status === "success") {
+      showToast("Reset link sent! Check your email.");
+      setTab(tabLogin);
+    } else {
+      showToast(result.message || "Failed to send reset link.");
+    }
+  } catch (err) {
+    showToast("API error! Try again.");
+    console.error(err);
+  }
+}
+
+document.getElementById("registerBtn").onclick = () => register();
+document.getElementById("loginBtn").onclick = () => login();
+document.getElementById("forgotBtn").onclick = () => forgotPassword();
+</script>
+
   </body>
 </html>

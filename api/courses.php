@@ -3,9 +3,9 @@ header('Content-Type: application/json');
 
 // Database connection settings
 $host = "localhost";        // Change if needed (e.g., 127.0.0.1)
-$username = "root";         // Your DB username
-$password = "";             // Your DB password
-$database = "jagrutigurukul";      // Your DB name
+$username = "jagrudow_newjagrudow";         // Your DB username
+$password = "GXfE8+p,hBKp";             // Your DB password
+$database = "jagrudow_gurukul";      // Your DB name
 // Connect to MySQL
 $conn = new mysqli($host, $username, $password, $database);
 
