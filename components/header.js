@@ -17,7 +17,7 @@ class Header extends HTMLElement {
                 <li><a href="courses.html">Courses</a></li>
             </nav>
 
-            <a class="btn-getstarted" href="enroll.html">Login</a>
+            <a class="btn-getstarted" href="login.html">Login</a>
 
             </div>
         </header>
