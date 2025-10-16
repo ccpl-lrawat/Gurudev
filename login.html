@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Login / Register - NiceSign</title>
+
+    <!-- Favicons -->
+    <link href="assets/img/favicon.png" rel="icon" />
+    <link href="assets/img/apple-touch-icon.png" rel="apple-touch-icon" />
+
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link href="https://fonts.gstatic.com" rel="preconnect" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Vendor CSS Files -->
+    <link
+      href="assets/vendor/bootstrap/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="assets/vendor/bootstrap-icons/bootstrap-icons.css"
+      rel="stylesheet"
+    />
+    <link href="assets/vendor/aos/aos.css" rel="stylesheet" />
+    <link href="assets/vendor/swiper/swiper-bundle.min.css" rel="stylesheet" />
+
+    <!-- Main CSS File -->
+    <link href="assets/css/main.css" rel="stylesheet" />
+
+    <style>
+      /* ================= LOGIN PAGE SCOPED CSS ================= */
+      /* Full screen overlay */
+.loading-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(255, 255, 255, 0.7); /* translucent background */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+  backdrop-filter: blur(2px);
+}
+
+/* Spinner animation */
+.spinner {
+  width: 60px;
+  height: 60px;
+  border: 6px solid #ddd;
+  border-top-color: #df1529; /* primary color */
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+
+      .login-page * {
+        box-sizing: border-box;
+      }
+
+      .login-page {
+        min-height: 80vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 40px 16px;
+        background: linear-gradient(120deg, #fdfbfb, #ebedee);
+        font-family: "Inter", sans-serif;
+        overflow-x: hidden;
+      }
+
+      .login-page .card {
+        width: 100%;
+        max-width: 960px;
+        background: rgba(255, 255, 255, 0.96);
+        border-radius: 20px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        overflow: hidden;
+        transition: all 0.4s ease;
+      }
+
+      .login-page .visual {
+        background: linear-gradient(130deg, #ff5758, #ff5758);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+      }
+
+      .login-page .visual img {
+        width: 100%;
+        max-width: 420px;
+        border-radius: 12px;
+        object-fit: cover;
+      }
+
+      .login-page .form-area {
+        padding: 40px 50px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 14px;
+      }
+
+      .login-page .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 6px;
+      }
+
+      .login-page .logo {
+        width: 48px;
+        height: 48px;
+        border-radius: 10px;
+        background: linear-gradient(135deg, #ff6b6b, #e53935);
+        color: #fff;
+        font-weight: 700;
+        display: grid;
+        place-items: center;
+        font-size: 20px;
+      }
+
+      .login-page h1 {
+        font-size: 22px;
+        margin: 0;
+      }
+      .login-page p {
+        color: #777;
+        font-size: 14px;
+        margin: 0;
+      }
+
+      .login-page .forms {
+        overflow: hidden;
+        position: relative;
+        border-radius: 12px;
+      }
+      .login-page .forms-inner {
+        display: flex;
+        width: 300%;
+        transition: transform 0.6s ease;
+      }
+      .login-page .panel {
+        width: calc(100% / 3);
+        padding: 10px 20px;
+      }
+      .login-page .panel h2 {
+        font-size: 19px;
+        margin-bottom: 10px;
+      }
+
+      .login-page .field {
+        margin-bottom: 12px;
+      }
+      .login-page input {
+        width: 100%;
+        padding: 10px 13px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        outline: none;
+      }
+      .login-page input:focus {
+        border-color: #e53935;
+        box-shadow: 0 0 0 3px rgba(229, 57, 53, 0.1);
+      }
+
+      .login-page .actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 8px;
+        flex-wrap: wrap;
+      }
+      .login-page .btn {
+        flex: 1;
+        padding: 10px 16px;
+        border-radius: 8px;
+        border: none;
+        font-weight: 600;
+        cursor: pointer;
+        text-align: center;
+        transition: 0.2s;
+      }
+      .login-page .btn-primary {
+        background: linear-gradient(90deg, #e53935, #ff6b6b);
+        color: #fff;
+      }
+      .login-page .btn-primary:hover {
+        opacity: 0.9;
+      }
+      .login-page .btn-ghost {
+        background: transparent;
+        border: 1px solid #ccc;
+        color: #444;
+      }
+
+      .login-page .switcher {
+        display: flex;
+        justify-content: center;
+        margin-top: 10px;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .login-page .switcher button {
+        background: none;
+        border: none;
+        padding: 6px 10px;
+        border-radius: 8px;
+        font-weight: 600;
+        color: #777;
+      }
+      .login-page .switcher button.active {
+        color: #e53935;
+        background: rgba(229, 57, 53, 0.07);
+      }
+
+      .login-page .forms.show-register .forms-inner {
+        transform: translateX(-33.333%);
+      }
+      .login-page .forms.show-forgot .forms-inner {
+        transform: translateX(-66.666%);
+      }
+
+      /* Social Login Buttons */
+      .login-page .social-login {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin-top: 15px;
+      }
+      .login-page .social-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        padding: 10px;
+        background: #fff;
+        cursor: pointer;
+        transition: 0.2s;
+        font-weight: 500;
+        font-size: 14px;
+      }
+      .login-page .social-btn:hover {
+        background: #f9f9f9;
+      }
+      .login-page .social-btn img {
+        width: 18px;
+        height: 18px;
+      }
+
+      /* Toast */
+      .login-page .toast {
+        position: fixed;
+        left: 50%;
+        bottom: 20px;
+        transform: translateX(-50%);
+        background: rgba(34, 34, 34, 0.9);
+        color: #fff;
+        padding: 10px 16px;
+        border-radius: 8px;
+        font-size: 13px;
+        display: none;
+        z-index: 1000;
+      }
+
+      /* Responsive */
+      @media (max-width: 768px) {
+        .login-page .card {
+          grid-template-columns: 1fr;
+        }
+        .login-page .visual {
+          order: -1;
+          padding: 16px;
+        }
+        .login-page .form-area {
+          padding: 28px;
+        }
+      }
+      @media (max-width: 480px) {
+        .login-page {
+          padding: 24px 12px;
+        }
+        .login-page .card {
+          grid-template-columns: 1fr;
+          border-radius: 14px;
+          box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+        .login-page .form-area {
+          padding: 24px 18px;
+        }
+        .login-page .forms-inner {
+          flex-direction: column;
+          width: 100%;
+          height: 300%;
+        }
+        .login-page .panel {
+          width: 100%;
+          height: calc(100% / 3);
+        }
+        .login-page .forms.show-register .forms-inner {
+          transform: translateY(-33.333%);
+        }
+        .login-page .forms.show-forgot .forms-inner {
+          transform: translateY(-66.666%);
+        }
+        .login-page input,
+        .login-page .btn {
+          font-size: 13px;
+        }
+        .login-page h1 {
+          font-size: 18px;
+        }
+        .login-page .panel h2 {
+          font-size: 17px;
+        }
+      }
+      .login-page .error-msg {
+        color: #e53935;
+        font-size: 13px;
+        margin-top: 4px;
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <header-component></header-component>
+     <!-- Page Title -->
+    <div class="page-title light-background">
+      <div class="container d-lg-flex justify-content-between align-items-center">
+        <h1 class="mb-2 mb-lg-0">Login</h1>
+        <nav class="breadcrumbs">
+          <ol>
+            <li><a href="index.html">Home</a></li>
+            <li class="current">Login</li>
+          </ol>
+        </nav>
+      </div>
+    </div><!-- End Page Title -->
+    <main class="main">
+      <div id="loadingOverlay" class="loading-overlay" style="display: none;">
+  <div class="spinner"></div>
+</div>
+
+      <div class="login-page">
+        <div class="card">
+          <div class="visual">
+            <img
+              src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?q=80&w=1200&auto=format&fit=crop"
+              alt="Login visual"
+            />
+          </div>
+
+          <div class="form-area">
+            <div class="brand">
+              <div class="logo">GD</div>
+              <div>
+                <h1>Gurudev</h1>
+                <p>Login or Register securely</p>
+              </div>
+            </div>
+
+            <div class="forms" id="forms">
+              <div class="forms-inner">
+                <!-- LOGIN -->
+                <div class="panel">
+                  <h2>Welcome Back</h2>
+                  <div class="field">
+                    <input type="email" id="loginEmail" placeholder="Email" />
+                    <span class="error-msg" id="errLoginEmail"></span>
+                  </div>
+                  <div class="field">
+                    <input
+                      type="password"
+                      id="loginPassword"
+                      placeholder="Password"
+                    />
+                    <span class="error-msg" id="errLoginPassword"></span>
+                  </div>
+                  <div class="actions">
+                    <button class="btn btn-primary" id="loginBtn" onclick="login()">Login</button>
+                    <button class="btn btn-ghost" onclick="register()" id="toRegister">
+                      Register
+                    </button>
+                  </div>
+                  <div class="social-login">
+                      <!-- Google Sign-In button container -->
+  <div id="g_id_onload"
+       data-client_id="339450446681-d5eanbq87817nqr7f1nh5l4olvtn97al.apps.googleusercontent.com"
+       data-callback="handleCredentialResponse">
+  </div>
+  <div class="g_id_signin" data-type="standard"></div>
+
+  <!-- Display user info -->
+  <div id="userInfo"></div>
+                    <!-- <div class="social-btn" id="googleLogin">
+                      <img
+                        src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/google/google-original.svg"
+                        alt="Google"
+                      />
+                      Login with Google
+                    </div> -->
+                    <div class="social-btn" id="githubLogin">
+                      <img
+                        src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/github/github-original.svg"
+                        alt="GitHub"
+                      />
+                      Login with GitHub
+                    </div>
+
+                  </div>
+                </div>
+
+                <div class="panel">
+                  <h2>Create Account</h2>
+                  <div class="field">
+                    <input type="text" id="regFirstName" placeholder="First Name" />
+                    <span class="error-msg" id="errregFirstName"></span>
+                  </div>
+                   <div class="field">
+                    <input type="text" id="regLastName" placeholder="Last Name" />
+                    <span class="error-msg" id="errRegLastName"></span>
+                  </div>
+                  <div class="field">
+                    <input type="email" id="regEmail" placeholder="Email" />
+                    <span class="error-msg" id="errRegEmail"></span>
+                  </div>
+                  <div class="field">
+                    <input
+                      type="password"
+                      id="regPassword"
+                      placeholder="Create Password"
+                    />
+                    <span class="error-msg" id="errRegPassword"></span>
+                  </div>
+                  <div class="actions">
+                    <button class="btn btn-primary" id="registerBtn">
+                      Register
+                    </button>
+                    <button class="btn btn-ghost" id="toLoginFromReg">
+                      Back
+                    </button>
+                  </div>
+                </div>
+
+                <!-- FORGOT -->
+                <div class="panel">
+                  <h2>Forgot Password</h2>
+                  <div class="field">
+                    <input
+                      type="email"
+                      id="forgotEmail"
+                      placeholder="Enter your email"
+                    />
+                    <span class="error-msg" id="errForgotEmail"></span>
+                  </div>
+
+                  <div class="actions">
+                    <button class="btn btn-primary" onclick="forgotPassword()" id="forgotBtn">
+                      Send Reset Link
+                    </button>
+                    <button class="btn btn-ghost" id="backToLoginFromForgot">
+                      Back
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="switcher">
+              <button id="tabLogin" class="active">Login</button>
+              <button id="tabRegister">Register</button>
+              <button id="tabForgot">Forgot</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="toast" id="toast">Success!</div>
+      </div>
+    </main>
+
+    <footer-component></footer-component>
+
+    <script src="components/header.js"></script>
+    <script src="components/footer.js"></script>
+    <script src="assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="assets/vendor/aos/aos.js"></script>
+    <script src="assets/vendor/purecounter/purecounter_vanilla.js"></script>
+    <script src="assets/vendor/swiper/swiper-bundle.min.js"></script>
+    <script src="assets/js/main.js"></script>
+
+  <script>
+const forms = document.getElementById("forms");
+const tabLogin = document.getElementById("tabLogin"),
+  tabRegister = document.getElementById("tabRegister"),
+  tabForgot = document.getElementById("tabForgot");
+const toRegister = document.getElementById("toRegister"),
+  toLoginFromReg = document.getElementById("toLoginFromReg"),
+  backToLoginFromForgot = document.getElementById("backToLoginFromForgot");
+const toast = document.getElementById("toast");
+
+function setTab(tab) {
+  tabLogin.classList.remove("active");
+  tabRegister.classList.remove("active");
+  tabForgot.classList.remove("active");
+  tab.classList.add("active");
+  forms.classList.remove("show-register", "show-forgot");
+  if (tab === tabRegister) forms.classList.add("show-register");
+  if (tab === tabForgot) forms.classList.add("show-forgot");
+}
+
+tabLogin.onclick = () => setTab(tabLogin);
+tabRegister.onclick = () => setTab(tabRegister);
+tabForgot.onclick = () => setTab(tabForgot);
+toRegister.onclick = () => setTab(tabRegister);
+toLoginFromReg.onclick = () => setTab(tabLogin);
+backToLoginFromForgot.onclick = () => setTab(tabLogin);
+
+function showToast(msg) {
+  toast.textContent = msg;
+  toast.style.display = "block";
+  toast.style.opacity = 1;
+  setTimeout(() => (toast.style.opacity = 0), 2000);
+  setTimeout(() => (toast.style.display = "none"), 2500);
+}
+
+function validateEmail(email) {
+  const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  return re.test(email);
+}
+
+// REGISTER
+async function register() {
+  const firstName = document.getElementById("regFirstName").value.trim();
+  const regLastName = document.getElementById("regLastName").value.trim();
+  const email = document.getElementById("regEmail").value.trim();
+  const password = document.getElementById("regPassword").value.trim();
+
+  let valid = true;
+  document.getElementById("errregFirstName").textContent = "";
+  document.getElementById("regLastName").textContent = "";
+  document.getElementById("errRegEmail").textContent = "";
+  document.getElementById("errRegPassword").textContent = "";
+
+  if (firstName === "") {
+    document.getElementById("errRegName").textContent = "Full Name is required";
+    valid = false;
+  }
+  if (regLastName === "") {
+    document.getElementById("errRegName").textContent = "Full Name is required";
+    valid = false;
+  }
+  if (!validateEmail(email)) {
+    document.getElementById("errRegEmail").textContent = "Valid email is required";
+    valid = false;
+  }
+  if (password.length < 6) {
+    document.getElementById("errRegPassword").textContent = "Password must be at least 6 characters";
+    valid = false;
+  }
+
+  if (!valid) return;
+
+  try {
+    showLoader();
+    const response = await fetch("https://jagrutigurukul.org/GurudevAPIs/student_api.php", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        action: "register",
+        Firstname: firstName,
+        Lastname: regLastName,
+        Email: email,
+        password: password
+      })
+    });
+    const result = await response.json();
+    console.log('result ',result);
+    if (result.success) {
+      hideLoader();
+      showToast("Registered successfully!");
+      setTab(tabLogin);
+      window.location.href = '/login.html';
+    } else {
+      hideLoader();
+      showToast(result.message || "Registration failed!");
+    }
+  } catch (err) {
+    hideLoader();
+    showToast("API error! Try again.");
+    console.error(err);
+  }
+}
+
+// LOGIN
+async function login() {
+  const email = document.getElementById("loginEmail").value.trim();
+  const password = document.getElementById("loginPassword").value.trim();
+
+  let valid = true;
+  document.getElementById("errLoginEmail").textContent = "";
+  document.getElementById("errLoginPassword").textContent = "";
+
+  if (!validateEmail(email)) {
+    document.getElementById("errLoginEmail").textContent = "Valid email is required";
+    valid = false;
+  }
+  if (password === "") {
+    document.getElementById("errLoginPassword").textContent = "Password is required";
+    valid = false;
+  }
+  if (!valid) return;
+
+  showLoader();
+  try {
+    const response = await fetch("https://jagrutigurukul.org/GurudevAPIs/student_api.php", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        action: "login",
+        Email: email,
+        password: password
+      })
+    });
+
+    // Check HTTP response
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status} - ${response.statusText}`);
+    }
+
+    const result = await response.json();
+    console.log("Login API result:", result);
+
+    if (result.success || result.status === "success") {
+      showToast("Logged in successfully!");
+      const sessionData = { session_id: result.session_id };
+      localStorage.setItem("studentSession", JSON.stringify(sessionData));
+      window.location.href = '/index.html';
+    } else {
+      handleAPIError(result, "Login failed!");
+    }
+
+  } catch (err) {
+    console.error("Login error:", err);
+    showToast("Unable to login. Please try again later.");
+  } finally {
+    hideLoader();
+  }
+}
+
+// FORGOT PASSWORD
+async function forgotPassword() {
+  const email = document.getElementById("forgotEmail").value.trim();
+  document.getElementById("errForgotEmail").textContent = "";
+
+  if (!validateEmail(email)) {
+    document.getElementById("errForgotEmail").textContent = "Valid email required";
+    return;
+  }
+
+  try {
+    const response = await fetch("https://jagrutigurukul.org/GurudevAPIs/student_api.php", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        action: "forgotPassword",
+        Email: email
+      })
+    });
+
+    const result = await response.json();
+    if (result.success) {
+      showToast("Password reset link sent to your email!");
+      console.log("Reset link:", result.reset_link); // Temporary: view in console
+    } else {
+      showToast(result.error || "Error sending reset link.");
+    }
+  } catch (err) {
+    showToast("API error. Try again later.");
+    console.error(err);
+  }
+}
+
+function showLoader() {
+  document.getElementById("loadingOverlay").style.display = "flex";
+}
+
+function hideLoader() {
+  document.getElementById("loadingOverlay").style.display = "none";
+}
+function handleAPIError(result, defaultMsg = "Something went wrong!") {
+  // If API returns a message
+  if (result && result.message) {
+    showToast(result.message);
+  } 
+  // If API uses "error" or "status" keys instead of success
+  else if (result && (result.error || result.status === "error")) {
+    showToast(result.error || result.message || defaultMsg);
+  } 
+  // Fallback
+  else {
+    showToast(defaultMsg);
+  }
+}
+</script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+
+<script>
+  // === CONFIG ===
+  const clientId = "339450446681-d5eanbq87817nqr7f1nh5l4olvtn97al.apps.googleusercontent.com";
+
+  // parse JWT returned by Google
+  function parseJwt(token) {
+    try {
+      let base64Url = token.split('.')[1];
+      let base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+      let jsonPayload = decodeURIComponent(
+        atob(base64)
+          .split('')
+          .map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
+          .join('')
+      );
+      return JSON.parse(jsonPayload);
+    } catch (e) {
+      console.error("JWT parse error", e);
+      return null;
+    }
+  }
+
+  // Called by Google when user signs in
+  async function handleCredentialResponse(response) {
+    const data = parseJwt(response.credential);
+    if (!data) {
+      showToast("Failed to read Google response.");
+      return;
+    }
+
+    // Optional: quick UI feedback
+    console.log("Google user:", data);
+
+    // Build name parts
+    const firstName = data.given_name || (data.name ? data.name.split(' ')[0] : '');
+    const lastName = data.family_name || (data.name ? data.name.split(' ').slice(1).join(' ') : '');
+
+    // As you requested: password = email (NOT recommended for production)
+    const email = data.email;
+    const password = email;
+
+    // Call register then login
+    await registerViaApi(firstName, lastName, email, password);
+  }
+
+  // Register user with your API, then call login to get a session and redirect
+  async function registerViaApi(firstName, lastName, email, password) {
+    if (!email) {
+      showToast("Google did not return email.");
+      return;
+    }
+
+    try {
+      showLoader();
+
+      // 1) Register
+      const regResp = await fetch("https://jagrutigurukul.org/GurudevAPIs/student_api.php", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "register",
+          Firstname: firstName,
+          Lastname: lastName,
+          Email: email,
+          password: password
+        })
+      });
+
+      if (!regResp.ok) {
+        throw new Error(`Register HTTP ${regResp.status}`);
+      }
+      const regResult = await regResp.json();
+      console.log("Register result:", regResult);
+
+      // If registration succeeded OR user already exists, attempt login.
+      // Some APIs return success=false with message 'User already exists' — treat that as OK for login attempt.
+      if (regResult.success || regResult.message?.toLowerCase()?.includes("already")) {
+        // 2) Login (using same email/password)
+        const loginResp = await fetch("https://jagrutigurukul.org/GurudevAPIs/student_api.php", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "login",
+            Email: email,
+            password: password
+          })
+        });
+
+        if (!loginResp.ok) {
+          throw new Error(`Login HTTP ${loginResp.status}`);
+        }
+        const loginResult = await loginResp.json();
+        console.log("Login result:", loginResult);
+
+        if (loginResult.success || loginResult.status === "success") {
+          showToast("Logged in successfully!");
+          const sessionData = { session_id: loginResult.session_id || loginResult.session || loginResult.token || null };
+          // Save session (adjust key according to your app)
+          localStorage.setItem("studentSession", JSON.stringify(sessionData));
+          // Redirect to home
+          window.location.href = "/index.html";
+        } else {
+          // login failed (maybe account not activated). Redirect to login page with message.
+          showToast(loginResult.message || loginResult.error || "Registered but could not log in automatically.");
+          window.location.href = "/login.html";
+        }
+      } else {
+        // registration failed for some other reason
+        showToast(regResult.message || regResult.error || "Registration failed.");
+      }
+    } catch (err) {
+      console.error("Google register/login error:", err);
+      showToast("Unable to register/login via Google. Try again.");
+    } finally {
+      hideLoader();
+    }
+  }
+
+  // Attach custom button click -> show Google prompt
+  function setupGoogleCustomButton() {
+    // initialize once
+    google?.accounts?.id.initialize({
+      client_id: clientId,
+      callback: handleCredentialResponse
+    });
+
+    const btn = document.getElementById("googleLogin");
+    if (!btn) {
+      console.warn("No #googleLogin element found.");
+      return;
+    }
+
+    btn.addEventListener("click", () => {
+      // Show Google credential chooser/prompt
+      // This will open the account chooser or One Tap prompt depending on device/browser
+      google.accounts.id.prompt(); 
+    });
+  }
+
+  // Wait until GIS script loads and DOM ready
+  window.addEventListener("DOMContentLoaded", () => {
+    // If google script not yet ready, we wait a short time to initialize
+    // but by calling setup after small timeout we avoid race conditions.
+    const trySetup = () => {
+      if (window.google && google.accounts && google.accounts.id) {
+        setupGoogleCustomButton();
+      } else {
+        // try again shortly (up to a few tries)
+        setTimeout(() => {
+          if (window.google && google.accounts && google.accounts.id) setupGoogleCustomButton();
+          else setupGoogleCustomButton(); // last attempt
+        }, 500);
+      }
+    };
+    trySetup();
+  });
+</script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+  </body>
+</html>

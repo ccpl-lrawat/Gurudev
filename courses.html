@@ -22,230 +22,193 @@
   <link href="assets/css/main.css" rel="stylesheet">
 
   <script>
-    const API_KEY = 'AIzaSyAwZdjNLhibozXYmJFBdey3BOzD6ioAcBU';
-    const SPREADSHEET_ID = '1IyxZtin6fJQPS1i6VaRWVj6iv3NiKqDY2hlOISlStcw';
-    const RANGE = 'Sheet1!A1:L';
+  const API_ENDPOINT = 'http://localhost/gurudev/api/courses.php';
 
-    let structuredCourses = [];
-    let filteredCourses = [];
-    let currentPage = 1;
-    const coursesPerPage = 6;
+  let structuredCourses = [];
+  let filteredCourses = [];
+  let currentPage = 1;
+  const coursesPerPage = 6;
 
-    function structureData(values) {
-      if (!values || values.length < 2) return [];
-      const headers = values[0];
-      const rows = values.slice(1);
+  function getCourseLevel(requirements) {
+    if (!requirements) return 'Beginner';
+    const req = requirements.toLowerCase();
+    if (req.includes('none') || req.includes('beginner')) return 'Beginner';
+    if (req.includes('basic')) return 'Intermediate';
+    if (req.includes('advanced') || req.includes('prerequisites')) return 'Advanced';
+    return 'Intermediate';
+  }
 
-      return rows.map(row => {
-        const course = {};
-        headers.forEach((header, index) => {
-          const key = header.replace(/\s/g, '');
-          course[key] = row[index] || '';
-        });
-        course.Level = getCourseLevel(course.Requirements);
-        course.BasePrice = parseFloat(course.Price.replace('₹', '')) || 0;
-        course.DiscountPercent = parseFloat(course.Discount.replace('% OFF', '')) || 0;
-        course.FinalPrice = course.BasePrice * (1 - course.DiscountPercent / 100);
-        return course;
-      }).filter(course => course.CourseName);
+
+  function renderCourses(courses) {
+    const container = document.getElementById('courses-container');
+    if (!container) return;
+    if (courses.length === 0) {
+      container.innerHTML = '<div class="col-12 text-center py-5"><h2>No courses found.</h2></div>';
+      return;
     }
+    container.innerHTML = courses.map(renderCourseCard).join('');
+  }
 
-    function getCourseLevel(requirements) {
-      if (!requirements) return 'Beginner';
-      const req = requirements.toLowerCase();
-      if (req.includes('none') || req.includes('beginner')) return 'Beginner';
-      if (req.includes('basic')) return 'Intermediate';
-      if (req.includes('advanced') || req.includes('prerequisites')) return 'Advanced';
-      return 'Intermediate';
+  function renderCoursesWithPagination(courses) {
+    filteredCourses = courses;
+    const totalPages = Math.ceil(courses.length / coursesPerPage);
+    if (currentPage > totalPages) currentPage = totalPages || 1;
+    const start = (currentPage - 1) * coursesPerPage;
+    renderCourses(courses.slice(start, start + coursesPerPage));
+    renderPagination(totalPages);
+  }
+
+  function renderPagination(totalPages) {
+    const paginationUl = document.querySelector('.pagination');
+    paginationUl.innerHTML = '';
+
+    const createPageItem = (page, active = false, disabled = false) => `
+      <li class="page-item ${active ? 'active' : ''} ${disabled ? 'disabled' : ''}">
+        <a class="page-link" href="#">${page}</a>
+      </li>
+    `;
+
+    paginationUl.innerHTML += createPageItem('«', false, currentPage === 1);
+    for (let i = 1; i <= totalPages; i++) {
+      paginationUl.innerHTML += createPageItem(i, currentPage === i);
     }
+    paginationUl.innerHTML += createPageItem('»', false, currentPage === totalPages);
 
-    function renderCourseCard(course) {
-      const imageUrl = course.Image;
-      const isFree = course.BasePrice === 0 || course.Price.toLowerCase() === 'free';
-      const priceHtml = isFree ?
-        `<div class="course-badge badge-free">Free</div>` :
-        `<div class="course-price">₹${course.FinalPrice.toFixed(0)}</div>`;
-      const discountBadge = course.DiscountPercent > 0 && !isFree ? `<div class="course-badge">${course.Discount}</div>` : '';
-      const buttonText = isFree ? 'Start Free Course' : 'Enroll Now';
-      const rating = 4.8;
-      const reviewCount = 89;
+    paginationUl.querySelectorAll('li.page-item a').forEach(link => {
+      link.addEventListener('click', e => {
+        e.preventDefault();
+        const text = e.target.textContent;
+        if (text === '«' && currentPage > 1) currentPage--;
+        else if (text === '»' && currentPage < totalPages) currentPage++;
+        else if (!isNaN(parseInt(text))) currentPage = parseInt(text);
+        renderCoursesWithPagination(filteredCourses);
+      });
+    });
+  }
 
-      return `
-        <div class="col-lg-6 col-md-6 course-item" data-category="${course.Category}" data-level="${course.Level}" data-price="${course.FinalPrice}">
-          <div class="course-card">
-            <div class="course-image">
-              <img src="${imageUrl}" alt="${course.CourseTitle}" class="img-fluid">
-              ${discountBadge}
-              ${priceHtml}
-            </div>
-            <div class="course-content">
-              <div class="course-meta">
-                <span class="category">${course.Category}</span>
-                <span class="level">${course.Level}</span>
-              </div>
-              <h3>${course.CourseTitle}</h3>
-              <p>${course.CourseDescription}</p>
-              <!-- <div class="course-stats">
-                <div class="stat"><i class="bi bi-clock"></i><span>${course.Curriculum.split('·')[2].trim()}</span></div>
-                <div class="stat"><i class="bi bi-people"></i><span>1,000+ students</span></div>
-                <div class="rating">
-                  <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
-                  <i class="bi bi-star-fill"></i><i class="bi bi-star-half"></i>
-                  <span>${rating.toFixed(1)} (${reviewCount} reviews)</span>
-                </div>
-              </div> -->
-              <div class="instructor-info">
-                <img src="assets/img/person/default-instructor.webp" alt="${course.CreatedBy}" class="instructor-avatar">
-                <span class="instructor-name">${course.CreatedBy}</span>
-              </div>
-              <a href="enroll.html?course=${course.CourseCode}" class="btn-course">${buttonText}</a>
-            </div>
-          </div>
+  function applyFiltersAndSearch() {
+    const searchTerm = document.getElementById('search-input').value.toLowerCase();
+    const categoryCheckboxes = document.querySelectorAll('#catfetegory-filters input:checked');
+    const selectedCategories = Array.from(categoryCheckboxes).map(cb => cb.value).filter(val => val !== 'All Categories');
+
+    const levelCheckboxes = document.querySelectorAll('#level-filters input:checked');
+    const selectedLevels = Array.from(levelCheckboxes).map(cb => cb.value).filter(val => val !== 'All Levels');
+
+    let filtered = structuredCourses.filter(course => {
+      let matchesSearch = true, matchesCategory = true, matchesLevel = true;
+
+      if (searchTerm) {
+        const searchFields = [course.CourseTitle, course.CourseDescription, course.CreatedBy].join(' ').toLowerCase();
+        matchesSearch = searchFields.includes(searchTerm);
+      }
+      if (selectedCategories.length > 0) matchesCategory = selectedCategories.includes(course.Category);
+      if (selectedLevels.length > 0) matchesLevel = selectedLevels.includes(course.Level);
+      return matchesSearch && matchesCategory && matchesLevel;
+    });
+
+    const sortVal = document.getElementById('sort-dropdown').value;
+    if (sortVal === 'price-asc') filtered.sort((a, b) => a.Price - b.Price);
+    else if (sortVal === 'price-desc') filtered.sort((a, b) => b.Price - a.Price);
+
+    currentPage = 1;
+    renderCoursesWithPagination(filtered);
+  }
+
+  function generateFilters(data) {
+    const categoryContainer = document.getElementById('category-filters');
+    const levelContainer = document.getElementById('level-filters');
+
+    if (!categoryContainer || !levelContainer) return;
+
+    const uniqueCategories = ['All Categories', ...new Set(data.map(c => c.Category))].sort();
+    const uniqueLevels = ['All Levels', ...new Set(data.map(c => getCourseLevel(c.Requirements)))];
+
+    const createCheckboxHTML = (value, name, isChecked = false) => `
+      <label class="filter-checkbox">
+        <input type="checkbox" value="${value}" name="${name}" ${isChecked ? 'checked' : ''}>
+        <span class="checkmark"></span>
+        ${value}
+      </label>
+    `;
+
+    categoryContainer.innerHTML = uniqueCategories.map((cat, i) => createCheckboxHTML(cat, 'category', i === 0)).join('');
+    levelContainer.innerHTML = uniqueLevels.map((level, i) => createCheckboxHTML(level, 'level', i === 0)).join('');
+
+    document.querySelectorAll('.filter-options input[type="checkbox"]').forEach(checkbox => {
+      checkbox.addEventListener('change', applyFiltersAndSearch);
+    });
+  }
+
+  async function fetchCoursesData() {
+  const container = document.getElementById('courses-container');
+  container.innerHTML = '<div class="col-12 text-center py-5"><div class="spinner-border text-primary" role="status"></div><p class="mt-2">Loading courses...</p></div>';
+
+  try {
+    const response = await fetch('https://jagrutigurukul.org/GurudevAPIs/courses.php');
+    if (!response.ok) throw new Error(`HTTP error ${response.status}`);
+    const data = await response.json();
+
+    structuredCourses = data.map(course => ({
+      CourseId: course.CourseId,
+      CourseTitle: course.Name,
+      CourseDescription: course.Description,
+      Category: course.Category,
+      Requirements: course.Prerequisites,
+      Price: parseFloat(course.Price) || 0,
+      BannerImage: course.BannerImage,
+      CourseType: course.CourseType,
+      GoogleDocId: course.GoogleDocId,
+      CreatedBy: 'Raghuveer Singh Rawat', // fallback if you want to display instructor
+      Discount: 0 // default
+    }));
+
+    generateFilters(structuredCourses);
+    applyFiltersAndSearch();
+
+  } catch (err) {
+    container.innerHTML = `<div class="col-12 text-center py-5 text-danger"><h2>Error Loading Courses</h2><p>${err.message}</p></div>`;
+  }
+}
+
+function renderCourseCard(course) {
+  const imageUrl = course.BannerImage;
+  const isFree = course.Price === 0;
+  const priceHtml = isFree ? `<div class="course-badge badge-free">Free</div>` : `<div class="course-price">₹${course.Price}</div>`;
+  const buttonText = isFree ? 'Start Free Course' : 'Enroll Now';
+  const level = getCourseLevel(course.Requirements);
+
+  return `
+    <div class="col-lg-6 col-md-6 course-item" data-category="${course.Category}" data-level="${level}">
+      <div class="course-card">
+        <div class="course-image">
+          <img src="${imageUrl}" alt="${course.CourseTitle}" class="img-fluid">
+          ${priceHtml}
         </div>
-      `;
-    }
+        <div class="course-content">
+          <div class="course-meta">
+            <span class="category">${course.Category}</span>
+            <span class="level">${level}</span>
+          </div>
+          <h3>${course.CourseTitle}</h3>
+          <p>${course.CourseDescription}</p>
+          <div class="instructor-info">
+            <img src="assets/img/person/default-instructor.webp" alt="${course.CreatedBy}" class="instructor-avatar">
+            <span class="instructor-name">${course.CreatedBy}</span>
+          </div>
+          <a href="enroll.html?course=${course.Name}" class="btn-course">${buttonText}</a>
+        </div>
+      </div>
+    </div>
+  `;
+}
 
-    function renderCourses(courses) {
-      const container = document.getElementById('courses-container');
-      if (!container) return;
-      if (courses.length === 0) {
-        container.innerHTML = '<div class="col-12 text-center py-5"><h2>No courses found matching your criteria.</h2></div>';
-        return;
-      }
-      container.innerHTML = courses.map(renderCourseCard).join('');
-    }
+  window.onload = function () {
+    document.getElementById('search-input').addEventListener('input', applyFiltersAndSearch);
+    document.getElementById('sort-dropdown').addEventListener('change', applyFiltersAndSearch);
+    fetchCoursesData();
+  };
+</script>
 
-    function renderCoursesWithPagination(courses) {
-      filteredCourses = courses;
-      const totalPages = Math.ceil(courses.length / coursesPerPage);
-      if (currentPage > totalPages) currentPage = totalPages || 1;
-      const start = (currentPage - 1) * coursesPerPage;
-      renderCourses(courses.slice(start, start + coursesPerPage));
-      renderPagination(totalPages);
-    }
-
-    function renderPagination(totalPages) {
-      const paginationUl = document.querySelector('.pagination');
-      paginationUl.innerHTML = '';
-
-      const createPageItem = (page, active = false, disabled = false) => `
-        <li class="page-item ${active ? 'active' : ''} ${disabled ? 'disabled' : ''}">
-          <a class="page-link" href="#">${page}</a>
-        </li>
-      `;
-
-      paginationUl.innerHTML += createPageItem('«', false, currentPage === 1);
-      for (let i = 1; i <= totalPages; i++) {
-        paginationUl.innerHTML += createPageItem(i, currentPage === i);
-      }
-      paginationUl.innerHTML += createPageItem('»', false, currentPage === totalPages);
-
-      paginationUl.querySelectorAll('li.page-item a').forEach(link => {
-        link.addEventListener('click', e => {
-          e.preventDefault();
-          const text = e.target.textContent;
-          if (text === '«' && currentPage > 1) currentPage--;
-          else if (text === '»' && currentPage < totalPages) currentPage++;
-          else if (!isNaN(parseInt(text))) currentPage = parseInt(text);
-          renderCoursesWithPagination(filteredCourses);
-        });
-      });
-    }
-
-    function applyFiltersAndSearch() {
-      const searchTerm = document.getElementById('search-input').value.toLowerCase();
-
-      const categoryCheckboxes = document.querySelectorAll('#category-filters input:checked');
-      const selectedCategories = Array.from(categoryCheckboxes).map(cb => cb.value).filter(val => val !== 'All Categories');
-
-      const levelCheckboxes = document.querySelectorAll('#level-filters input:checked');
-      const selectedLevels = Array.from(levelCheckboxes).map(cb => cb.value).filter(val => val !== 'All Levels');
-
-      let filtered = structuredCourses.filter(course => {
-        let matchesSearch = true, matchesCategory = true, matchesLevel = true;
-
-        if (searchTerm) {
-          const searchFields = [course.CourseTitle, course.CourseDescription, course.CreatedBy, course.SkillsYouWillGain].join(' ').toLowerCase();
-          matchesSearch = searchFields.includes(searchTerm);
-        }
-        if (selectedCategories.length > 0) matchesCategory = selectedCategories.includes(course.Category);
-        if (selectedLevels.length > 0) matchesLevel = selectedLevels.includes(course.Level);
-        return matchesSearch && matchesCategory && matchesLevel;
-      });
-
-      const sortVal = document.getElementById('sort-dropdown').value;
-      if (sortVal === 'price-asc') filtered.sort((a, b) => a.FinalPrice - b.FinalPrice);
-      else if (sortVal === 'price-desc') filtered.sort((a, b) => b.FinalPrice - a.FinalPrice);
-      else if (sortVal === 'newest') filtered.reverse();
-
-      currentPage = 1;
-      renderCoursesWithPagination(filtered);
-    }
-
-    function generateFilters(data) {
-      const categoryContainer = document.getElementById('category-filters');
-      const levelContainer = document.getElementById('level-filters');
-
-      if (!categoryContainer || !levelContainer) return;
-
-      const uniqueCategories = ['All Categories', ...new Set(data.map(c => c.Category))].sort();
-      const uniqueLevels = ['All Levels', ...new Set(data.map(c => c.Level))].sort((a, b) => {
-        const order = { 'All Levels': 0, 'Beginner': 1, 'Intermediate': 2, 'Advanced': 3 };
-        return order[a] - order[b];
-      });
-
-      const createCheckboxHTML = (value, name, isChecked = false) => `
-            <label class="filter-checkbox">
-                <input type="checkbox" value="${value}" name="${name}" ${isChecked ? 'checked' : ''}>
-                <span class="checkmark"></span>
-                ${value}
-            </label>
-        `;
-
-      categoryContainer.innerHTML = uniqueCategories.map((cat, index) => createCheckboxHTML(cat, 'category', index === 0)).join('');
-      levelContainer.innerHTML = uniqueLevels.map((level, index) => createCheckboxHTML(level, 'level', index === 0)).join('');
-
-      document.querySelectorAll('.filter-options input[type="checkbox"]').forEach(checkbox => {
-        checkbox.addEventListener('change', (event) => {
-          const isAll = event.target.value.includes('All');
-          if (isAll && event.target.checked) {
-            const siblingInputs = event.target.closest('.filter-options').querySelectorAll('input');
-            siblingInputs.forEach(input => { if (input !== event.target) input.checked = false; });
-          } else if (!isAll && event.target.checked) {
-            const allInput = event.target.closest('.filter-options').querySelector('input[value*="All"]');
-            if (allInput) allInput.checked = false;
-          }
-          const checkedCount = event.target.closest('.filter-options').querySelectorAll('input:checked').length;
-          if (checkedCount === 0) {
-            const allInput = event.target.closest('.filter-options').querySelector('input[value*="All"]');
-            if (allInput) allInput.checked = true;
-          }
-          applyFiltersAndSearch();
-        });
-      });
-    }
-
-    async function fetchSheetData() {
-      document.getElementById('courses-container').innerHTML = '<div class="col-12 text-center py-5"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div><p class="mt-2">Loading courses...</p></div>';
-      const url = `https://sheets.googleapis.com/v4/spreadsheets/${SPREADSHEET_ID}/values/${encodeURIComponent(RANGE)}?key=${API_KEY}`;
-      try {
-        const response = await fetch(url);
-        if (!response.ok) throw new Error(`HTTP error ${response.status}`);
-        const data = await response.json();
-        structuredCourses = structureData(data.values);
-        generateFilters(structuredCourses);
-        applyFiltersAndSearch();
-      } catch (error) {
-        document.getElementById('courses-container').innerHTML = `<div class="col-12 text-center py-5 text-danger"><h2>Error Loading Courses</h2><p>${error.message}</p></div>`;
-      }
-    }
-
-    window.onload = function () {
-      document.getElementById('search-input').addEventListener('input', applyFiltersAndSearch);
-      document.getElementById('sort-dropdown').addEventListener('change', applyFiltersAndSearch);
-      fetchSheetData();
-    };
-  </script>
 </head>
 
 <body class="courses-page">
