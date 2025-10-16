@@ -67,9 +67,10 @@ class Header extends HTMLElement {
     // Check if user data is already stored
     let userData = localStorage.getItem("studentData");
     userData = JSON.parse(userData);
+    console.log('userData ',userData);
     if (userData) {
       // Already have user data, render header once and return
-      this.renderHeader(userData?.user);
+      this.renderHeader(userData);
       return;
     }
 

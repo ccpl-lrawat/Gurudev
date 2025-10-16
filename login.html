@@ -34,6 +34,38 @@
 
     <style>
       /* ================= LOGIN PAGE SCOPED CSS ================= */
+      /* Full screen overlay */
+.loading-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(255, 255, 255, 0.7); /* translucent background */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+  backdrop-filter: blur(2px);
+}
+
+/* Spinner animation */
+.spinner {
+  width: 60px;
+  height: 60px;
+  border: 6px solid #ddd;
+  border-top-color: #df1529; /* primary color */
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+
       .login-page * {
         box-sizing: border-box;
       }
@@ -321,6 +353,10 @@
       </div>
     </div><!-- End Page Title -->
     <main class="main">
+      <div id="loadingOverlay" class="loading-overlay" style="display: none;">
+  <div class="spinner"></div>
+</div>
+
       <div class="login-page">
         <div class="card">
           <div class="visual">
@@ -357,19 +393,28 @@
                     <span class="error-msg" id="errLoginPassword"></span>
                   </div>
                   <div class="actions">
-                    <button class="btn btn-primary" id="loginBtn">Login</button>
-                    <button class="btn btn-ghost" id="toRegister">
+                    <button class="btn btn-primary" id="loginBtn" onclick="login()">Login</button>
+                    <button class="btn btn-ghost" onclick="register()" id="toRegister">
                       Register
                     </button>
                   </div>
                   <div class="social-login">
-                    <div class="social-btn" id="googleLogin">
+                      <!-- Google Sign-In button container -->
+  <div id="g_id_onload"
+       data-client_id="339450446681-d5eanbq87817nqr7f1nh5l4olvtn97al.apps.googleusercontent.com"
+       data-callback="handleCredentialResponse">
+  </div>
+  <div class="g_id_signin" data-type="standard"></div>
+
+  <!-- Display user info -->
+  <div id="userInfo"></div>
+                    <!-- <div class="social-btn" id="googleLogin">
                       <img
                         src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/google/google-original.svg"
                         alt="Google"
                       />
                       Login with Google
-                    </div>
+                    </div> -->
                     <div class="social-btn" id="githubLogin">
                       <img
                         src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/github/github-original.svg"
@@ -377,6 +422,7 @@
                       />
                       Login with GitHub
                     </div>
+
                   </div>
                 </div>
 
@@ -425,7 +471,7 @@
                   </div>
 
                   <div class="actions">
-                    <button class="btn btn-primary" id="forgotBtn">
+                    <button class="btn btn-primary" onclick="forgotPassword()" id="forgotBtn">
                       Send Reset Link
                     </button>
                     <button class="btn btn-ghost" id="backToLoginFromForgot">
@@ -531,6 +577,7 @@ async function register() {
   if (!valid) return;
 
   try {
+    showLoader();
     const response = await fetch("https://jagrutigurukul.org/GurudevAPIs/student_api.php", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -544,13 +591,17 @@ async function register() {
     });
     const result = await response.json();
     console.log('result ',result);
-    if (result.status === "success") {
+    if (result.success) {
+      hideLoader();
       showToast("Registered successfully!");
       setTab(tabLogin);
+      window.location.href = '/login.html';
     } else {
+      hideLoader();
       showToast(result.message || "Registration failed!");
     }
   } catch (err) {
+    hideLoader();
     showToast("API error! Try again.");
     console.error(err);
   }
@@ -575,6 +626,7 @@ async function login() {
   }
   if (!valid) return;
 
+  showLoader();
   try {
     const response = await fetch("https://jagrutigurukul.org/GurudevAPIs/student_api.php", {
       method: "POST",
@@ -585,22 +637,29 @@ async function login() {
         password: password
       })
     });
-    const result = await response.json();
-    console.log('result.data) ',result);
-    if (result.success) {
-         console.log('result.data) ',result);
-      showToast("Logged in successfully!");
-      console.log('result.data) ',result);
-       const sessionData = { session_id: result.session_id };
-    localStorage.setItem("studentSession", JSON.stringify(sessionData));
-      // Optionally redirect to dashboard
-      // window.location.href = "dashboard.html";
-    } else {
-      showToast(result.message || "Login failed!");
+
+    // Check HTTP response
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status} - ${response.statusText}`);
     }
+
+    const result = await response.json();
+    console.log("Login API result:", result);
+
+    if (result.success || result.status === "success") {
+      showToast("Logged in successfully!");
+      const sessionData = { session_id: result.session_id };
+      localStorage.setItem("studentSession", JSON.stringify(sessionData));
+      window.location.href = '/index.html';
+    } else {
+      handleAPIError(result, "Login failed!");
+    }
+
   } catch (err) {
-    showToast("API error! Try again.");
-    console.error(err);
+    console.error("Login error:", err);
+    showToast("Unable to login. Please try again later.");
+  } finally {
+    hideLoader();
   }
 }
 
@@ -610,7 +669,7 @@ async function forgotPassword() {
   document.getElementById("errForgotEmail").textContent = "";
 
   if (!validateEmail(email)) {
-    document.getElementById("errForgotEmail").textContent = "Valid email is required";
+    document.getElementById("errForgotEmail").textContent = "Valid email required";
     return;
   }
 
@@ -619,27 +678,205 @@ async function forgotPassword() {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        action: "forgot_password",
-        email: email
+        action: "forgotPassword",
+        Email: email
       })
     });
+
     const result = await response.json();
-    if (result.status === "success") {
-      showToast("Reset link sent! Check your email.");
-      setTab(tabLogin);
+    if (result.success) {
+      showToast("Password reset link sent to your email!");
+      console.log("Reset link:", result.reset_link); // Temporary: view in console
     } else {
-      showToast(result.message || "Failed to send reset link.");
+      showToast(result.error || "Error sending reset link.");
     }
   } catch (err) {
-    showToast("API error! Try again.");
+    showToast("API error. Try again later.");
     console.error(err);
   }
 }
 
-document.getElementById("registerBtn").onclick = () => register();
-document.getElementById("loginBtn").onclick = () => login();
-document.getElementById("forgotBtn").onclick = () => forgotPassword();
-</script>
+function showLoader() {
+  document.getElementById("loadingOverlay").style.display = "flex";
+}
 
+function hideLoader() {
+  document.getElementById("loadingOverlay").style.display = "none";
+}
+function handleAPIError(result, defaultMsg = "Something went wrong!") {
+  // If API returns a message
+  if (result && result.message) {
+    showToast(result.message);
+  } 
+  // If API uses "error" or "status" keys instead of success
+  else if (result && (result.error || result.status === "error")) {
+    showToast(result.error || result.message || defaultMsg);
+  } 
+  // Fallback
+  else {
+    showToast(defaultMsg);
+  }
+}
+</script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+
+<script>
+  // === CONFIG ===
+  const clientId = "339450446681-d5eanbq87817nqr7f1nh5l4olvtn97al.apps.googleusercontent.com";
+
+  // parse JWT returned by Google
+  function parseJwt(token) {
+    try {
+      let base64Url = token.split('.')[1];
+      let base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+      let jsonPayload = decodeURIComponent(
+        atob(base64)
+          .split('')
+          .map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
+          .join('')
+      );
+      return JSON.parse(jsonPayload);
+    } catch (e) {
+      console.error("JWT parse error", e);
+      return null;
+    }
+  }
+
+  // Called by Google when user signs in
+  async function handleCredentialResponse(response) {
+    const data = parseJwt(response.credential);
+    if (!data) {
+      showToast("Failed to read Google response.");
+      return;
+    }
+
+    // Optional: quick UI feedback
+    console.log("Google user:", data);
+
+    // Build name parts
+    const firstName = data.given_name || (data.name ? data.name.split(' ')[0] : '');
+    const lastName = data.family_name || (data.name ? data.name.split(' ').slice(1).join(' ') : '');
+
+    // As you requested: password = email (NOT recommended for production)
+    const email = data.email;
+    const password = email;
+
+    // Call register then login
+    await registerViaApi(firstName, lastName, email, password);
+  }
+
+  // Register user with your API, then call login to get a session and redirect
+  async function registerViaApi(firstName, lastName, email, password) {
+    if (!email) {
+      showToast("Google did not return email.");
+      return;
+    }
+
+    try {
+      showLoader();
+
+      // 1) Register
+      const regResp = await fetch("https://jagrutigurukul.org/GurudevAPIs/student_api.php", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "register",
+          Firstname: firstName,
+          Lastname: lastName,
+          Email: email,
+          password: password
+        })
+      });
+
+      if (!regResp.ok) {
+        throw new Error(`Register HTTP ${regResp.status}`);
+      }
+      const regResult = await regResp.json();
+      console.log("Register result:", regResult);
+
+      // If registration succeeded OR user already exists, attempt login.
+      // Some APIs return success=false with message 'User already exists' — treat that as OK for login attempt.
+      if (regResult.success || regResult.message?.toLowerCase()?.includes("already")) {
+        // 2) Login (using same email/password)
+        const loginResp = await fetch("https://jagrutigurukul.org/GurudevAPIs/student_api.php", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "login",
+            Email: email,
+            password: password
+          })
+        });
+
+        if (!loginResp.ok) {
+          throw new Error(`Login HTTP ${loginResp.status}`);
+        }
+        const loginResult = await loginResp.json();
+        console.log("Login result:", loginResult);
+
+        if (loginResult.success || loginResult.status === "success") {
+          showToast("Logged in successfully!");
+          const sessionData = { session_id: loginResult.session_id || loginResult.session || loginResult.token || null };
+          // Save session (adjust key according to your app)
+          localStorage.setItem("studentSession", JSON.stringify(sessionData));
+          // Redirect to home
+          window.location.href = "/index.html";
+        } else {
+          // login failed (maybe account not activated). Redirect to login page with message.
+          showToast(loginResult.message || loginResult.error || "Registered but could not log in automatically.");
+          window.location.href = "/login.html";
+        }
+      } else {
+        // registration failed for some other reason
+        showToast(regResult.message || regResult.error || "Registration failed.");
+      }
+    } catch (err) {
+      console.error("Google register/login error:", err);
+      showToast("Unable to register/login via Google. Try again.");
+    } finally {
+      hideLoader();
+    }
+  }
+
+  // Attach custom button click -> show Google prompt
+  function setupGoogleCustomButton() {
+    // initialize once
+    google?.accounts?.id.initialize({
+      client_id: clientId,
+      callback: handleCredentialResponse
+    });
+
+    const btn = document.getElementById("googleLogin");
+    if (!btn) {
+      console.warn("No #googleLogin element found.");
+      return;
+    }
+
+    btn.addEventListener("click", () => {
+      // Show Google credential chooser/prompt
+      // This will open the account chooser or One Tap prompt depending on device/browser
+      google.accounts.id.prompt(); 
+    });
+  }
+
+  // Wait until GIS script loads and DOM ready
+  window.addEventListener("DOMContentLoaded", () => {
+    // If google script not yet ready, we wait a short time to initialize
+    // but by calling setup after small timeout we avoid race conditions.
+    const trySetup = () => {
+      if (window.google && google.accounts && google.accounts.id) {
+        setupGoogleCustomButton();
+      } else {
+        // try again shortly (up to a few tries)
+        setTimeout(() => {
+          if (window.google && google.accounts && google.accounts.id) setupGoogleCustomButton();
+          else setupGoogleCustomButton(); // last attempt
+        }, 500);
+      }
+    };
+    trySetup();
+  });
+</script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
   </body>
 </html>
