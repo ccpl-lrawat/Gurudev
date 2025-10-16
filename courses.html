@@ -144,7 +144,7 @@
   container.innerHTML = '<div class="col-12 text-center py-5"><div class="spinner-border text-primary" role="status"></div><p class="mt-2">Loading courses...</p></div>';
 
   try {
-    const response = await fetch('http://localhost/gurudev/api/courses.php');
+    const response = await fetch('https://jagrutigurukul.org/GurudevAPIs/courses.php');
     if (!response.ok) throw new Error(`HTTP error ${response.status}`);
     const data = await response.json();
 
